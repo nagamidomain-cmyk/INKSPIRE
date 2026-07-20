@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INKSPIRE — Where every panel finds its reader</title>
+<style>
+
+  /* ============ TOKENS ============ */
+  :root{
+    --navy:#171b45;
+    --navy-deep:#0b0e2a;
+    --orange:#ff9f1c;
+    --orange-soft:#ffc857;
+    --lime:#c6ff3d;
+    --lime-deep:#9fdb1e;
+    --paper:#fff8e8;
+    --paper-dim:#fff1d6;
+    --ink:#171b45;
+    --white:#fffdf7;
+    --red:#ff5d6c;
+    --yellow:#ffe14d;
+    --font: "Comic Sans MS", "Comic Neue", "Chalkboard SE", "Marker Felt", cursive, sans-serif;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{
+    margin:0;
+    padding:0;
+    font-family: var(--font);
+    background:
+      radial-gradient(circle, rgba(23,27,69,0.06) 1.4px, transparent 1.4px) 0 0/16px 16px,
+      var(--paper);
+    color:var(--ink);
+  }
+
+  a{ color:inherit; text-decoration:none; }
+  button{ font-family:var(--font); }
+  img{ max-width:100%; display:block; }
+
+  input[type="radio"].nav-input{
+    position:absolute;
+    opacity:0;
+    width:0;
+    height:0;
+    pointer-events:none;
+  }
+
+  /* ============ SHELL ============ */
+  .app{ max-width:1200px; margin:0 auto; padding:0 20px 60px; }
+
+  /* ============ HEADER ============ */
+  header.top{
+    background:
+      repeating-radial-gradient(circle at 20px 20px, rgba(255,159,28,0.35) 0 2px, transparent 2.5px 20px),
+      linear-gradient(135deg, var(--navy) 0%, var(--navy-deep) 100%);
+    border-bottom:5px solid var(--ink);
+    border-radius:0 0 22px 22px;
+    padding:18px 26px;
+    margin-bottom:22px;
+    box-shadow:0 8px 0 rgba(0,0,0,0.08);
+  }
+  .top-row{ display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+  .logo{
+    font-size:2rem; font-weight:bold; color:var(--lime); letter-spacing:1px;
+    text-shadow: 3px 3px 0 var(--ink), -1px -1px 0 rgba(255,255,255,0.15);
+    transform:rotate(-2deg); display:inline-block;
+  }
+  .logo span{ color:var(--orange); }
+  .tagline{ color:var(--paper); font-size:0.85rem; opacity:0.85; margin-top:2px; }
+
+  nav.mainnav{ display:flex; gap:8px; flex-wrap:wrap; }
+  nav.mainnav label{
+    position:relative;
+    cursor:pointer; background:var(--navy-deep); color:var(--paper);
+    border:2.5px solid var(--ink); padding:8px 14px; border-radius:12px;
+    font-size:0.95rem; font-weight:bold; box-shadow:3px 3px 0 rgba(0,0,0,0.35);
+    transition:transform .12s ease; user-select:none;
+  }
+  nav.mainnav label:hover{ transform:translateY(-2px); }
+
+  .notif-dot{
+    position:absolute;
+    top:-7px;
+    right:-7px;
+    width:16px;
+    height:16px;
+    background:var(--yellow);
+    border:2px solid var(--ink);
+    border-radius:50%;
+    display:none;
+  }
+  .notif-dot.show{
+    display:block;
+    animation: notifGlow 1.4s ease-in-out infinite;
+  }
+  @keyframes notifGlow{
+    0%, 100%{ box-shadow:0 0 4px 2px rgba(255,225,77,0.55), 2px 2px 0 rgba(0,0,0,0.35); }
+    50%{ box-shadow:0 0 12px 6px rgba(255,225,77,0.95), 2px 2px 0 rgba(0,0,0,0.35); }
+  }
+
+  .auth-area{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .profile-chip{
+    position:relative;
+    display:flex; align-items:center; gap:8px; cursor:pointer;
+    background:var(--orange); color:var(--ink);
+    border:2.5px solid var(--ink); border-radius:40px; padding:5px 14px 5px 5px;
+    font-weight:bold; box-shadow:3px 3px 0 rgba(0,0,0,0.35);
+  }
+  .avatar-sm{
+    width:32px; height:32px; border-radius:50%; background:var(--lime);
+    border:2px solid var(--ink); display:flex; align-items:center; justify-content:center; font-size:0.9rem;
+  }
+  .btn-header{
+    background:var(--lime); color:var(--ink); border:2.5px solid var(--ink);
+    padding:8px 16px; border-radius:12px; font-weight:bold; cursor:pointer;
+    box-shadow:3px 3px 0 rgba(0,0,0,0.35);
+  }
+  .btn-header.ghost{ background:transparent; color:var(--paper); }
+
+  .search-icon-btn{
+    background:var(--lime); color:var(--ink); border:2.5px solid var(--ink);
+    width:42px; height:42px; border-radius:50%; font-size:1.15rem; cursor:pointer;
+    box-shadow:3px 3px 0 rgba(0,0,0,0.35); transition:transform .1s ease;
+    display:flex; align-items:center; justify-content:center; flex:0 0 auto;
+  }
+  .search-icon-btn:hover{ transform:translateY(-2px); }
+
+  .search-panel{
+    background:var(--white); border:3px solid var(--ink); border-radius:14px;
+    box-shadow:6px 6px 0 var(--ink); padding:16px; margin-bottom:22px;
+  }
+  .search-panel input{
+    width:100%; font-family:var(--font); border:2.5px solid var(--ink); border-radius:10px;
+    padding:10px 14px; font-size:1rem; background:var(--paper); margin-bottom:12px;
+  }
+
+  #nav-home:checked ~ .app header nav.mainnav label[for="nav-home"],
+  #nav-trending:checked ~ .app header nav.mainnav label[for="nav-trending"],
+  #nav-yourmanga:checked ~ .app header nav.mainnav label[for="nav-yourmanga"],
+  #nav-posts:checked ~ .app header nav.mainnav label[for="nav-posts"],
+  #nav-recs:checked ~ .app header nav.mainnav label[for="nav-recs"],
+  #nav-bookmarks:checked ~ .app header nav.mainnav label[for="nav-bookmarks"],
+  #nav-follows:checked ~ .app header nav.mainnav label[for="nav-follows"],
+  #nav-history:checked ~ .app header nav.mainnav label[for="nav-history"]{
+    background:var(--lime); color:var(--ink); transform:translateY(-2px);
+  }
+  #nav-profile:checked ~ .app header .profile-chip{ background:var(--lime); }
+
+  /* ============ SECTION SWITCHING ============ */
+  .sections section{ display:none; }
+  #nav-home:checked ~ .app .sections #home-section,
+  #nav-trending:checked ~ .app .sections #trending-section,
+  #nav-yourmanga:checked ~ .app .sections #yourmanga-section,
+  #nav-posts:checked ~ .app .sections #posts-section,
+  #nav-recs:checked ~ .app .sections #recs-section,
+  #nav-bookmarks:checked ~ .app .sections #bookmarks-section,
+  #nav-follows:checked ~ .app .sections #follows-section,
+  #nav-history:checked ~ .app .sections #history-section,
+  #nav-profile:checked ~ .app .sections #profile-section{
+    display:block; animation:fadein .25s ease;
+  }
+  @keyframes fadein{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .section-head{ display:flex; align-items:baseline; gap:12px; margin:6px 0 18px; flex-wrap:wrap; }
+  .section-head h1{
+    font-size:1.7rem; margin:0; background:var(--navy); color:var(--white);
+    padding:8px 18px; border-radius:10px; border:3px solid var(--ink);
+    box-shadow:4px 4px 0 var(--orange); transform:rotate(-1deg);
+  }
+  .section-sub{ font-size:0.95rem; color:var(--navy); opacity:0.75; }
+
+  .grid{ display:grid; gap:18px; grid-template-columns:repeat(auto-fill, minmax(230px,1fr)); }
+  .feed{ display:flex; flex-direction:column; gap:18px; max-width:640px; }
+  .row-scroll{ display:flex; gap:16px; overflow-x:auto; padding:6px 2px 14px; }
+  .row-scroll > *{ flex:0 0 auto; }
+
+  .panel{
+    background:var(--white); border:3px solid var(--ink); border-radius:14px;
+    box-shadow:6px 6px 0 var(--ink); padding:14px; position:relative;
+  }
+
+  .burst{
+    position:absolute; top:-14px; right:-14px; width:62px; height:62px;
+    background:var(--lime); border:2.5px solid var(--ink);
+    clip-path:polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    display:flex; align-items:center; justify-content:center; font-size:0.55rem;
+    font-weight:bold; text-align:center; color:var(--ink); transform:rotate(8deg);
+  }
+  .burst.orange{ background:var(--orange); }
+  .burst.red{ background:var(--red); color:var(--white); }
+
+  .new-chapter-flag{
+    position:absolute; top:-10px; left:-10px;
+    background:var(--yellow); border:2.5px solid var(--ink); color:var(--ink);
+    font-size:0.65rem; font-weight:bold; padding:3px 8px; border-radius:8px;
+    transform:rotate(-6deg); box-shadow:2px 2px 0 rgba(0,0,0,0.3);
+  }
+
+  .card-manga{ display:flex; flex-direction:column; gap:8px; }
+  .cover{
+    height:150px; border-radius:10px; border:2.5px solid var(--ink);
+    display:flex; align-items:flex-end; padding:8px; font-weight:bold;
+    color:var(--white); font-size:1.05rem; text-shadow:1px 1px 0 rgba(0,0,0,0.4);
+    background-size:cover;
+  }
+  .genre-tag{
+    display:inline-block; background:var(--navy); color:var(--lime); font-size:0.7rem;
+    padding:3px 9px; border-radius:20px; font-weight:bold; width:fit-content;
+  }
+  .creator-line{ font-size:0.82rem; opacity:0.8; }
+  .creator-line .follow-inline{ margin-left:6px; }
+  .stat-line{ display:flex; gap:12px; font-size:0.8rem; color:var(--navy); opacity:0.85; margin-top:2px; }
+
+  .btn{
+    display:inline-block; text-align:center; border:2.5px solid var(--ink); border-radius:10px;
+    padding:8px 14px; font-weight:bold; font-family:var(--font); font-size:0.85rem;
+    cursor:pointer; box-shadow:3px 3px 0 var(--ink); transition:transform .1s ease;
+  }
+  .btn:hover{ transform:translate(1px,1px); box-shadow:2px 2px 0 var(--ink); }
+  .btn-primary{ background:var(--orange); color:var(--ink); }
+  .btn-read{ background:var(--navy); color:var(--lime); width:100%; }
+  .btn-follow{ background:var(--lime); color:var(--ink); }
+  .btn-following{ background:var(--white); color:var(--ink); }
+  .btn-outline{ background:var(--white); color:var(--ink); }
+  .btn-small{ padding:5px 10px; font-size:0.75rem; }
+  .btn-block{ width:100%; }
+  .btn[disabled]{ opacity:0.5; cursor:not-allowed; }
+
+  .empty-state{
+    border:3px dashed var(--ink); border-radius:14px; padding:30px 20px;
+    text-align:center; color:var(--navy); background:var(--paper-dim); font-weight:bold;
+    max-width:520px;
+  }
+  .empty-state .sub{ font-weight:normal; opacity:0.75; font-size:0.85rem; margin-top:6px; }
+
+  .card-creator{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:6px; min-width:170px; }
+  .avatar-lg{
+    width:70px; height:70px; border-radius:50%; border:3px solid var(--ink);
+    display:flex; align-items:center; justify-content:center; font-size:1.6rem; color:var(--white); font-weight:bold;
+    background:var(--navy);
+  }
+
+  .card-post{ display:flex; flex-direction:column; gap:10px; }
+  .post-head{ display:flex; align-items:center; gap:10px; justify-content:space-between; }
+  .post-head-left{ display:flex; align-items:center; gap:10px; }
+  .post-name{ font-weight:bold; }
+  .post-meta{ font-size:0.75rem; opacity:0.65; }
+  .post-body{ font-size:0.95rem; line-height:1.4; white-space:pre-wrap; }
+
+  .attach-manga{ display:flex; gap:12px; background:var(--paper-dim); border:2.5px dashed var(--ink); border-radius:12px; padding:10px; align-items:center; }
+  .attach-cover{ width:60px; height:80px; border-radius:6px; border:2px solid var(--ink); flex:0 0 auto; background-size:cover; }
+  .attach-info{ flex:1; }
+  .attach-info h4{ margin:0 0 3px; font-size:0.95rem; }
+  .attach-info p{ margin:0 0 8px; font-size:0.75rem; opacity:0.75; }
+
+  .engage-bar{ display:flex; gap:10px; padding-top:6px; border-top:2px solid rgba(23,27,69,0.15); flex-wrap:wrap; }
+  .bubble{
+    position:relative; background:var(--white); border:2px solid var(--ink); border-radius:16px;
+    padding:6px 12px; font-size:0.8rem; font-weight:bold; cursor:pointer;
+  }
+  .bubble:after{
+    content:""; position:absolute; bottom:-7px; left:14px; width:0; height:0;
+    border:6px solid transparent; border-top-color:var(--ink); border-bottom:0;
+  }
+  .bubble:hover{ background:var(--lime); }
+  .bubble.active{ background:var(--lime); }
+
+  .comments{ display:flex; flex-direction:column; gap:10px; margin-top:4px; }
+  .comment{ display:flex; gap:8px; font-size:0.85rem; }
+  .comment .avatar-sm{ flex:0 0 auto; }
+  .comment-body{ background:var(--paper-dim); border-radius:10px; padding:6px 10px; }
+  .comment-name{ font-weight:bold; margin-right:6px; }
+  .comment-form{ display:flex; gap:8px; margin-top:6px; }
+  .comment-form input{
+    flex:1; font-family:var(--font); border:2px solid var(--ink); border-radius:10px; padding:7px 10px; font-size:0.82rem;
+  }
+
+  .subnav{ display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap; }
+  .subnav label{ cursor:pointer; background:var(--white); border:2.5px solid var(--ink); padding:7px 14px; border-radius:20px; font-weight:bold; font-size:0.85rem; }
+  .subpanels > div{ display:none; }
+  #bm-saved:checked ~ .subpanels #panel-bm-saved,
+  #bm-reading:checked ~ .subpanels #panel-bm-reading{ display:block; animation:fadein .2s ease; }
+  #bm-saved:checked ~ .subnav label[for="bm-saved"],
+  #bm-reading:checked ~ .subnav label[for="bm-reading"]{ background:var(--orange); }
+
+  .fresh-ink{ background:var(--navy); border-radius:16px; border:3px solid var(--ink); padding:16px; margin:24px 0; }
+  .fresh-ink h2{ color:var(--lime); margin:0 0 4px; font-size:1.2rem; }
+  .fresh-ink p{ color:var(--paper); opacity:0.8; font-size:0.85rem; margin:0 0 14px; }
+  .fresh-ink .empty-state{ background:var(--paper); }
+
+  .reason{ font-size:0.72rem; background:var(--orange-soft); border:2px solid var(--ink); border-radius:8px; padding:3px 8px; display:inline-block; width:fit-content; font-weight:bold; }
+
+  .profile-banner{
+    background:linear-gradient(120deg, var(--navy), var(--navy-deep)); border:3px solid var(--ink);
+    border-radius:16px; padding:22px; display:flex; gap:18px; align-items:center; flex-wrap:wrap;
+    color:var(--paper); box-shadow:6px 6px 0 var(--ink);
+  }
+  .profile-banner .avatar-lg{ width:90px; height:90px; font-size:2rem; background:var(--orange); color:var(--ink); }
+  .profile-stats{ display:flex; gap:18px; margin-top:8px; flex-wrap:wrap; }
+  .profile-stats div{ text-align:center; }
+  .profile-stats strong{ display:block; font-size:1.1rem; color:var(--lime); }
+  .profile-stats span{ font-size:0.72rem; opacity:0.75; }
+
+  .composer{ margin-bottom:22px; }
+  .upload-form{ display:flex; flex-direction:column; gap:10px; max-width:420px; }
+  .upload-form input, .upload-form select, .upload-form textarea{
+    font-family:var(--font); border:2.5px solid var(--ink); border-radius:8px; padding:9px 10px; font-size:0.85rem; background:var(--paper);
+  }
+  .upload-form label.field-label{ font-size:0.78rem; font-weight:bold; margin-bottom:-4px; }
+
+  footer.site-footer{ text-align:center; font-size:0.8rem; opacity:0.6; margin-top:40px; padding-top:16px; border-top:3px dashed var(--ink); }
+
+  /* ============ AUTH MODAL ============ */
+  .modal-overlay{
+    display:none; position:fixed; inset:0; background:rgba(11,14,42,0.72);
+    z-index:100; align-items:center; justify-content:center; padding:20px;
+  }
+  .modal-overlay.open{ display:flex; }
+  .modal-box{
+    background:var(--paper); border:3px solid var(--ink); border-radius:16px;
+    box-shadow:8px 8px 0 var(--navy-deep); max-width:380px; width:100%; padding:22px; position:relative;
+  }
+  .modal-close{
+    position:absolute; top:10px; right:14px; background:none; border:none; font-size:1.3rem;
+    cursor:pointer; font-weight:bold; color:var(--ink);
+  }
+  .modal-msg{
+    background:var(--orange-soft); border:2px solid var(--ink); border-radius:10px; padding:10px 12px;
+    font-size:0.85rem; font-weight:bold; margin-bottom:14px; display:none;
+  }
+  .modal-msg.show{ display:block; }
+  .modal-tabs{ display:flex; gap:8px; margin-bottom:14px; }
+  .modal-tabs button{
+    flex:1; border:2.5px solid var(--ink); background:var(--white); border-radius:10px; padding:8px;
+    font-weight:bold; cursor:pointer;
+  }
+  .modal-tabs button.active{ background:var(--lime); }
+  .modal-form{ display:none; flex-direction:column; gap:10px; }
+  .modal-form.active{ display:flex; }
+  .modal-form input{
+    font-family:var(--font); border:2.5px solid var(--ink); border-radius:8px; padding:9px 10px; font-size:0.9rem; background:var(--white);
+  }
+  .modal-error{ color:var(--red); font-size:0.8rem; font-weight:bold; min-height:1.1em; }
+  .modal-note{ font-size:0.7rem; opacity:0.6; margin-top:10px; }
+
+  @media (max-width:640px){
+    .top-row{ flex-direction:column; align-items:flex-start; }
+    nav.mainnav{ width:100%; }
+    .section-head h1{ font-size:1.3rem; }
+  }
+</style>
+</head>
+<body>
+
+  <input type="radio" name="mainnav" id="nav-home" class="nav-input" checked>
+  <input type="radio" name="mainnav" id="nav-trending" class="nav-input">
+  <input type="radio" name="mainnav" id="nav-yourmanga" class="nav-input">
+  <input type="radio" name="mainnav" id="nav-posts" class="nav-input">
+  <input type="radio" name="mainnav" id="nav-recs" class="nav-input">
+  <input type="radio" name="mainnav" id="nav-bookmarks" class="nav-input">
+  <input type="radio" name="mainnav" id="nav-follows" class="nav-input">
+  <input type="radio" name="mainnav" id="nav-history" class="nav-input">
+  <input type="radio" name="mainnav" id="nav-profile" class="nav-input">
+
+  <div class="app">
+
+    <header class="top">
+      <div class="top-row">
+        <div>
+          <span class="logo">INK<span>SPIRE</span></span>
+          <div class="tagline">Where every panel finds its reader.</div>
+        </div>
+        <nav class="mainnav">
+          <label for="nav-home">🏠 Home</label>
+          <label for="nav-trending">🔥 What's Trending</label>
+          <label for="nav-yourmanga">📚 Your Manga</label>
+          <label for="nav-posts">💬 Posts</label>
+          <label for="nav-recs">✨ Recommendations</label>
+          <label for="nav-bookmarks">🔖 Bookmarks<span class="notif-dot" id="bookmarksNotifDot"></span></label>
+          <label for="nav-follows">🧑‍🤝‍🧑 Following</label>
+          <label for="nav-history" id="navHistoryLabel">📜 History</label>
+        </nav>
+        <div class="auth-area" id="authArea"><!-- filled by JS --></div>
+        <button type="button" class="search-icon-btn" id="searchToggleBtn" onclick="INKSPIRE.toggleSearch()" aria-label="Search">🔍</button>
+      </div>
+    </header>
+
+    <div class="search-panel" id="searchPanel" style="display:none;">
+      <input type="text" id="searchInput" placeholder="Search manga by title..." oninput="INKSPIRE.handleSearchInput()">
+      <div id="searchResults"></div>
+    </div>
+
+    <div class="sections">
+
+      <!-- ================= HOME ================= -->
+      <section id="home-section">
+        <div class="section-head">
+          <h1>Your Feed</h1>
+          <span class="section-sub">Real posts from real INKSPIRE creators and readers</span>
+        </div>
+        <div class="feed" id="homeFeed"><!-- filled by JS --></div>
+      </section>
+
+      <!-- ================= TRENDING ================= -->
+      <section id="trending-section">
+        <div class="section-head">
+          <h1>What's Trending</h1>
+          <span class="section-sub">Popular and fast-growing right now</span>
+        </div>
+
+        <h3>🔥 Trending Manga</h3>
+        <div class="grid" id="trendingMangaGrid"><!-- filled by JS --></div>
+
+        <h3 style="margin-top:26px;">🌟 Creators</h3>
+        <div class="row-scroll" id="trendingCreatorsRow"><!-- filled by JS --></div>
+
+        <div class="fresh-ink">
+          <h2>🌱 Fresh Ink</h2>
+          <p>New and smaller creators worth your first follow — everyone gets a shelf here, not just the biggest names.</p>
+          <div class="row-scroll" id="freshInkRow"><!-- filled by JS --></div>
+        </div>
+      </section>
+
+      <!-- ================= YOUR MANGA (creations) ================= -->
+      <section id="yourmanga-section">
+        <div class="section-head">
+          <h1>Your Manga</h1>
+          <span class="section-sub">Manga and comics you've created and published</span>
+        </div>
+        <div id="yourMangaArea"><!-- filled by JS --></div>
+      </section>
+
+      <!-- ================= POSTS ================= -->
+      <section id="posts-section">
+        <div class="section-head">
+          <h1>Posts</h1>
+          <span class="section-sub">Social updates from creators and readers</span>
+        </div>
+        <div class="composer" id="postComposerArea"><!-- filled by JS --></div>
+        <div class="feed" id="postsFeed"><!-- filled by JS --></div>
+      </section>
+
+      <!-- ================= RECOMMENDATIONS ================= -->
+      <section id="recs-section">
+        <div class="section-head">
+          <h1>Recommendations</h1>
+          <span class="section-sub">Picked based on what you read, save, and follow</span>
+        </div>
+        <div class="grid" id="recsGrid"><!-- filled by JS --></div>
+      </section>
+
+      <!-- ================= BOOKMARKS ================= -->
+      <section id="bookmarks-section">
+        <div class="section-head">
+          <h1>🔖 Bookmarks</h1>
+          <span class="section-sub">Your saved and currently-reading manga</span>
+        </div>
+        <div id="bookmarksArea"><!-- filled by JS --></div>
+      </section>
+
+      <!-- ================= FOLLOWS ================= -->
+      <section id="follows-section">
+        <div class="section-head">
+          <h1>🧑‍🤝‍🧑 Following</h1>
+          <span class="section-sub">Mangakas you follow, and the manga they're working on</span>
+        </div>
+        <div id="followsArea"><!-- filled by JS --></div>
+      </section>
+
+      <!-- ================= HISTORY ================= -->
+      <section id="history-section">
+        <div class="section-head">
+          <h1>📜 History</h1>
+          <span class="section-sub">Every manga you've read, most recent first</span>
+        </div>
+        <div id="historyArea"><!-- filled by JS --></div>
+      </section>
+
+      <!-- ================= PROFILE ================= -->
+      <section id="profile-section">
+        <div class="section-head">
+          <h1>Profile</h1>
+          <span class="section-sub">How readers see you on INKSPIRE</span>
+        </div>
+        <div id="profileArea"><!-- filled by JS --></div>
+      </section>
+
+    </div>
+
+    <footer class="site-footer">
+      INKSPIRE · made for creators and readers who love a good panel · v3
+    </footer>
+
+  </div>
+
+  <!-- ================= AUTH MODAL ================= -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal-box">
+      <button class="modal-close" id="authModalClose">✕</button>
+      <h2 style="margin-top:0;">Join INKSPIRE</h2>
+      <div class="modal-msg" id="authModalMsg"></div>
+      <div class="modal-tabs">
+        <button type="button" id="tabSignIn" class="active">Sign In</button>
+        <button type="button" id="tabSignUp">Sign Up</button>
+      </div>
+
+      <form class="modal-form active" id="formSignIn">
+        <input type="text" id="signInUsername" placeholder="Username" autocomplete="username" required>
+        <input type="password" id="signInPassword" placeholder="Password" autocomplete="current-password" required>
+        <div class="modal-error" id="signInError"></div>
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+      </form>
+
+      <form class="modal-form" id="formSignUp">
+        <input type="text" id="signUpUsername" placeholder="Choose a username" autocomplete="username" required>
+        <input type="password" id="signUpPassword" placeholder="Choose a password" autocomplete="new-password" required>
+        <div class="modal-error" id="signUpError"></div>
+        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+      </form>
+
+      <div class="modal-note">Accounts are stored only in this browser for this v1 demo — there's no external server yet.</div>
+    </div>
+  </div>
+
+<script>
+(function(){
+
+  /* ============================================================
+     STORAGE HELPERS
+  ============================================================ */
+  function load(key, fallback){
+    try{
+      var raw = localStorage.getItem(key);
+      if(raw === null) return fallback;
+      return JSON.parse(raw);
+    }catch(e){ return fallback; }
+  }
+  function save(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  /* ============================================================
+     STATE  (all persisted in localStorage — this browser only)
+  ============================================================ */
+  var accounts = load('inkspire_accounts', []);          // [{username, password}]
+  var session  = localStorage.getItem('inkspire_session') || null; // username or null
+  var manga    = load('inkspire_manga', []);             // [{id,title,genre,author,cover,chapters:[{title,addedAt}],likes:[{user,ts}],comments:[{author,text,ts}]}]
+  var posts    = load('inkspire_posts', []);             // [{id,author,text,mangaId,likes:[],comments:[{author,text}]}]
+  var follows  = load('inkspire_follows', {});           // {username:[authorUsername,...]}
+  var followLog = load('inkspire_followLog', []);        // [{follower,followee,ts}] — log of follow events, for notifications
+  var savedMap = load('inkspire_saved', {});              // {username:[mangaId,...]}
+  var readingMap = load('inkspire_reading', {});          // {username:[mangaId,...]}
+  var readHistory = load('inkspire_readHistory', {});     // {username:[{mangaId, ts}]} — a log of every "Read Series" click
+  var bios = load('inkspire_bios', {});                    // {username: bioText}
+  var bookmarksSeen = load('inkspire_bookmarksSeen', {}); // {username: timestampLastOpenedBookmarks}
+  var profileNotifSeen = load('inkspire_profileNotifSeen', {}); // {username: timestampLastOpenedProfile}
+
+  // Defensive: older saved manga entries may not have likes/comments arrays yet.
+  manga.forEach(function(m){
+    if(!m.likes) m.likes = [];
+    if(!m.comments) m.comments = [];
+  });
+
+  // Defensive/upgrade: posts are "anything a user uploads" — a text post, a
+  // video, or a short/reel. Older saved posts predate the type field and
+  // used plain-username like arrays; normalize everything here.
+  posts.forEach(function(p){
+    if(!p.type) p.type = 'post'; // 'post' | 'video' | 'reel'
+    if(!p.likes) p.likes = [];
+    p.likes = p.likes.map(function(l){ return (typeof l === 'string') ? { user: l, ts: 0 } : l; });
+    if(!p.comments) p.comments = [];
+    p.comments.forEach(function(c){ if(typeof c.ts !== 'number') c.ts = 0; });
+  });
+
+  function contentLabel(type){
+    if(type === 'video') return 'video';
+    if(type === 'reel') return 'short';
+    return 'post';
+  }
+
+  function persistAll(){
+    save('inkspire_accounts', accounts);
+    save('inkspire_manga', manga);
+    save('inkspire_posts', posts);
+    save('inkspire_follows', follows);
+    save('inkspire_followLog', followLog);
+    save('inkspire_saved', savedMap);
+    save('inkspire_reading', readingMap);
+    save('inkspire_readHistory', readHistory);
+    save('inkspire_bios', bios);
+    save('inkspire_bookmarksSeen', bookmarksSeen);
+    save('inkspire_profileNotifSeen', profileNotifSeen);
+  }
+
+  function findManga(id){ return manga.find(function(m){ return m.id === id; }); }
+  function getBio(username){ return bios[username] || ""; }
+  function saveBio(username, text){
+    bios[username] = (text || "").trim();
+    persistAll();
+  }
+  function followerCountOf(author){
+    var count = 0;
+    Object.keys(follows).forEach(function(u){
+      if(follows[u] && follows[u].indexOf(author) !== -1) count++;
+    });
+    return count;
+  }
+  function isFollowing(author){
+    return !!session && !!follows[session] && follows[session].indexOf(author) !== -1;
+  }
+  function isSaved(mangaId){
+    return !!session && !!savedMap[session] && savedMap[session].indexOf(mangaId) !== -1;
+  }
+  function isReading(mangaId){
+    return !!session && !!readingMap[session] && readingMap[session].indexOf(mangaId) !== -1;
+  }
+  function toggleInList(obj, key, value){
+    if(!obj[key]) obj[key] = [];
+    var idx = obj[key].indexOf(value);
+    if(idx === -1) obj[key].push(value); else obj[key].splice(idx,1);
+  }
+
+  /* ============================================================
+     NOTIFICATIONS
+     A yellow, continuously glowing dot appears on the Bookmarks tab
+     whenever a mangaka posts another chapter/manga that the reader
+     has bookmarked (saved). It clears as soon as the reader opens
+     the Bookmarks tab.
+  ============================================================ */
+  function hasUnseenBookmarkNotif(){
+    if(!session) return false;
+    var lastSeen = bookmarksSeen[session] || 0;
+    var mySaved = savedMap[session] || [];
+    return manga.some(function(m){
+      if(mySaved.indexOf(m.id) === -1) return false;   // must be bookmarked
+      return m.chapters.some(function(c){ return (c.addedAt || 0) > lastSeen; });
+    });
+  }
+  function markBookmarksSeen(){
+    if(!session) return;
+    bookmarksSeen[session] = Date.now();
+    persistAll();
+  }
+
+  /* Profile notifications: someone liked/commented on anything you posted
+     (manga, video, or short/reel), or someone followed you. Shown as a
+     glowing dot on the profile chip (top right), cleared as soon as the
+     reader opens their Profile. */
+  function hasUnseenProfileNotif(){
+    if(!session) return false;
+    var lastSeen = profileNotifSeen[session] || 0;
+    var myManga = manga.filter(function(m){ return m.author === session; });
+    var mangaLikeHit = myManga.some(function(m){
+      return (m.likes||[]).some(function(l){ return l.ts > lastSeen && l.user !== session; });
+    });
+    if(mangaLikeHit) return true;
+    var mangaCommentHit = myManga.some(function(m){
+      return (m.comments||[]).some(function(c){ return c.ts > lastSeen && c.author !== session; });
+    });
+    if(mangaCommentHit) return true;
+
+    var myPosts = posts.filter(function(p){ return p.author === session; });
+    var postLikeHit = myPosts.some(function(p){
+      return (p.likes||[]).some(function(l){ return l.ts > lastSeen && l.user !== session; });
+    });
+    if(postLikeHit) return true;
+    var postCommentHit = myPosts.some(function(p){
+      return (p.comments||[]).some(function(c){ return c.ts > lastSeen && c.author !== session; });
+    });
+    if(postCommentHit) return true;
+
+    var followHit = followLog.some(function(e){ return e.followee === session && e.ts > lastSeen && e.follower !== session; });
+    return followHit;
+  }
+  function markProfileNotifSeen(){
+    if(!session) return;
+    profileNotifSeen[session] = Date.now();
+    persistAll();
+  }
+  function recentProfileNotifications(limit){
+    if(!session) return [];
+    var myManga = manga.filter(function(m){ return m.author === session; });
+    var myPosts = posts.filter(function(p){ return p.author === session; });
+    var events = [];
+    myManga.forEach(function(m){
+      (m.likes||[]).forEach(function(l){
+        if(l.user !== session) events.push({ ts:l.ts, icon:'❤️', text: l.user + ' liked your manga "' + m.title + '"' });
+      });
+      (m.comments||[]).forEach(function(c){
+        if(c.author !== session) events.push({ ts:c.ts, icon:'💬', text: c.author + ' commented on your manga "' + m.title + '": ' + c.text });
+      });
+    });
+    myPosts.forEach(function(p){
+      var label = contentLabel(p.type);
+      (p.likes||[]).forEach(function(l){
+        if(l.user !== session) events.push({ ts:l.ts, icon:'❤️', text: l.user + ' liked your ' + label });
+      });
+      (p.comments||[]).forEach(function(c){
+        if(c.author !== session) events.push({ ts:c.ts, icon:'💬', text: c.author + ' commented on your ' + label + ': ' + c.text });
+      });
+    });
+    followLog.forEach(function(e){
+      if(e.followee === session && e.follower !== session) events.push({ ts:e.ts, icon:'👥', text: e.follower + ' followed you' });
+    });
+    events.sort(function(a,b){ return b.ts - a.ts; });
+    return events.slice(0, limit || 10);
+  }
+
+  /* ============================================================
+     AUTH
+  ============================================================ */
+  function requireAuth(actionPhrase){
+    if(session) return true;
+    openAuthModal("Sign in or create an INKSPIRE account to " + actionPhrase + ".");
+    return false;
+  }
+
+  function openAuthModal(message){
+    document.getElementById('authModalMsg').textContent = message || "";
+    document.getElementById('authModalMsg').className = message ? "modal-msg show" : "modal-msg";
+    document.getElementById('authModal').classList.add('open');
+  }
+  function closeAuthModal(){
+    document.getElementById('authModal').classList.remove('open');
+    document.getElementById('signInError').textContent = "";
+    document.getElementById('signUpError').textContent = "";
+    document.getElementById('formSignIn').reset();
+    document.getElementById('formSignUp').reset();
+  }
+
+  function signUp(username, password){
+    username = username.trim();
+    if(!username || !password){ return "Please fill in both fields."; }
+    if(accounts.some(function(a){ return a.username.toLowerCase() === username.toLowerCase(); })){
+      return "That username is already taken.";
+    }
+    accounts.push({ username: username, password: password });
+    session = username;
+    localStorage.setItem('inkspire_session', session);
+    persistAll();
+    return null;
+  }
+
+  function signIn(username, password){
+    username = username.trim();
+    var acc = accounts.find(function(a){ return a.username.toLowerCase() === username.toLowerCase(); });
+    if(!acc || acc.password !== password){ return "Incorrect username or password."; }
+    session = acc.username;
+    localStorage.setItem('inkspire_session', session);
+    return null;
+  }
+
+  function signOut(){
+    session = null;
+    localStorage.removeItem('inkspire_session');
+    var homeRadio = document.getElementById('nav-home');
+    if(homeRadio) homeRadio.checked = true;
+    renderAll();
+  }
+
+  /* ============================================================
+     ACTIONS (all gated by requireAuth)
+  ============================================================ */
+  function toggleLikePost(postId){
+    if(!requireAuth("like posts")) return;
+    var p = posts.find(function(x){ return x.id === postId; });
+    if(!p) return;
+    var idx = p.likes.findIndex(function(l){ return l.user === session; });
+    if(idx === -1){ p.likes.push({ user: session, ts: Date.now() }); }
+    else { p.likes.splice(idx, 1); }
+    persistAll();
+    renderAll();
+  }
+
+  function submitComment(postId, text){
+    if(!requireAuth("comment on posts")) return;
+    text = (text||"").trim();
+    if(!text) return;
+    var p = posts.find(function(x){ return x.id === postId; });
+    if(!p) return;
+    p.comments.push({ author: session, text: text, ts: Date.now() });
+    persistAll();
+    renderAll();
+  }
+
+  function toggleSaveManga(mangaId){
+    if(!requireAuth("save manga")) return;
+    toggleInList(savedMap, session, mangaId);
+    persistAll();
+    renderAll();
+  }
+
+  function toggleReadingManga(mangaId){
+    if(!requireAuth("track manga you're reading")) return;
+    var wasReading = !!readingMap[session] && readingMap[session].indexOf(mangaId) !== -1;
+    toggleInList(readingMap, session, mangaId);
+    if(!wasReading){
+      // starting to read (not un-marking) — log it to History
+      if(!readHistory[session]) readHistory[session] = [];
+      readHistory[session].push({ mangaId: mangaId, ts: Date.now() });
+    }
+    persistAll();
+    renderAll();
+  }
+
+  function toggleFollowAuthor(author){
+    if(!requireAuth("follow creators")) return;
+    if(author === session){ return; }
+    var wasFollowing = !!follows[session] && follows[session].indexOf(author) !== -1;
+    toggleInList(follows, session, author);
+    if(!wasFollowing){
+      followLog.push({ follower: session, followee: author, ts: Date.now() });
+    }
+    persistAll();
+    renderAll();
+  }
+
+  function toggleLikeManga(mangaId){
+    if(!requireAuth("like manga")) return;
+    var m = findManga(mangaId);
+    if(!m) return;
+    if(!m.likes) m.likes = [];
+    var idx = m.likes.findIndex(function(l){ return l.user === session; });
+    if(idx === -1){ m.likes.push({ user: session, ts: Date.now() }); }
+    else { m.likes.splice(idx, 1); }
+    persistAll();
+    renderAll();
+  }
+
+  function submitMangaComment(mangaId, text){
+    if(!requireAuth("comment on manga")) return;
+    text = (text||"").trim();
+    if(!text) return;
+    var m = findManga(mangaId);
+    if(!m) return;
+    if(!m.comments) m.comments = [];
+    m.comments.push({ author: session, text: text, ts: Date.now() });
+    persistAll();
+    renderAll();
+  }
+
+  function publishManga(title, genre, chapterTitle){
+    if(!requireAuth("publish manga")) return "auth";
+    title = (title||"").trim();
+    chapterTitle = (chapterTitle||"").trim();
+    if(!title){ return "Please give your series a title."; }
+    var existing = manga.find(function(m){ return m.author === session && m.title.toLowerCase() === title.toLowerCase(); });
+    if(existing){
+      existing.chapters.push({ title: chapterTitle || ("Chapter " + (existing.chapters.length+1)), addedAt: Date.now() });
+    } else {
+      var palette = ['#171b45,#0b0e2a','#2b3a8f,#101433','#ff9f1c,#7a1f2b','#2f7a2f,#0e2b0e','#4b2b8f,#171b45','#ff5d6c,#7a1f2b'];
+      var colorPair = palette[manga.length % palette.length];
+      manga.push({
+        id: uid(),
+        title: title,
+        genre: (genre||"Uncategorized"),
+        author: session,
+        cover: colorPair,
+        chapters: [{ title: chapterTitle || "Chapter 1", addedAt: Date.now() }],
+        likes: [],
+        comments: []
+      });
+    }
+    persistAll();
+    renderAll();
+    return null;
+  }
+
+  function createPost(text, mangaId, type){
+    if(!requireAuth("post")) return "auth";
+    text = (text||"").trim();
+    if(!text){ return "Write something before posting."; }
+    posts.unshift({
+      id: uid(),
+      author: session,
+      text: text,
+      mangaId: mangaId || null,
+      type: type || 'post',
+      likes: [],
+      comments: []
+    });
+    persistAll();
+    renderAll();
+    return null;
+  }
+
+  /* ============================================================
+     RENDER HELPERS
+  ============================================================ */
+  function emptyState(mainText, subText){
+    return '<div class="empty-state">' + escapeHtml(mainText) +
+      (subText ? '<div class="sub">' + escapeHtml(subText) + '</div>' : '') + '</div>';
+  }
+
+  function mangaHasNewChapterSince(m, ts){
+    return m.chapters.some(function(c){ return (c.addedAt||0) > ts; });
+  }
+
+  function mangaCardHtml(m, opts){
+    opts = opts || {};
+    var savedFlag = isSaved(m.id);
+    var reading = isReading(m.id);
+    var following = isFollowing(m.author);
+    var flagNew = opts.flagNewSince !== undefined && mangaHasNewChapterSince(m, opts.flagNewSince);
+    var mLikes = m.likes || [];
+    var mComments = m.comments || [];
+    var likedByMe = !!session && mLikes.some(function(l){ return l.user === session; });
+    var html = '' +
+    '<div class="panel card-manga">' +
+      (flagNew ? '<span class="new-chapter-flag">NEW CHAPTER</span>' : '') +
+      '<div class="cover" style="background:linear-gradient(160deg,' + m.cover + ');">' + escapeHtml(m.title) + '</div>' +
+      '<span class="genre-tag">' + escapeHtml(m.genre) + '</span>' +
+      '<div class="creator-line">by ' + escapeHtml(m.author) +
+        ' <button class="btn btn-small ' + (following ? 'btn-following' : 'btn-follow') + ' follow-inline" onclick="INKSPIRE.toggleFollowAuthor(\'' + m.author + '\')">' + (following ? 'Following' : 'Follow') + '</button>' +
+      '</div>' +
+      '<div class="stat-line"><span>🔖 ' + savedCountOf(m.id) + ' saved</span><span>📖 ' + m.chapters.length + ' ch.</span></div>' +
+      '<div style="display:flex; gap:6px;">' +
+        '<button class="btn btn-read" style="flex:1;" onclick="INKSPIRE.toggleReadingManga(\'' + m.id + '\')">' + (reading ? '✓ Reading' : '▶ Read Series') + '</button>' +
+        '<button class="btn btn-small ' + (savedFlag ? 'btn-following' : 'btn-outline') + '" onclick="INKSPIRE.toggleSaveManga(\'' + m.id + '\')">' + (savedFlag ? '🔖 Saved' : '🔖 Save') + '</button>' +
+      '</div>' +
+      '<div class="engage-bar">' +
+        '<span class="bubble ' + (likedByMe?'active':'') + '" onclick="INKSPIRE.toggleLikeManga(\'' + m.id + '\')">❤️ ' + mLikes.length + '</span>' +
+        '<span class="bubble">💬 ' + mComments.length + '</span>' +
+      '</div>';
+    if(mComments.length){
+      html += '<div class="comments">';
+      mComments.forEach(function(c){
+        html += '<div class="comment"><span class="avatar-sm">' + escapeHtml(c.author.slice(0,1).toUpperCase()) + '</span>' +
+          '<div class="comment-body"><span class="comment-name">' + escapeHtml(c.author) + '</span>' + escapeHtml(c.text) + '</div></div>';
+      });
+      html += '</div>';
+    }
+    html += '<form class="comment-form" onsubmit="return INKSPIRE.handleMangaCommentSubmit(event, \'' + m.id + '\')">' +
+      '<input type="text" placeholder="' + (session ? 'Comment on this manga...' : 'Sign in to comment...') + '">' +
+      '<button type="submit" class="btn btn-small btn-primary">Send</button>' +
+      '</form>';
+    html += '</div>';
+    return html;
+  }
+
+  function savedCountOf(mangaId){
+    var c = 0;
+    Object.keys(savedMap).forEach(function(u){ if(savedMap[u] && savedMap[u].indexOf(mangaId) !== -1) c++; });
+    return c;
+  }
+
+  function creatorCardHtml(author, isNew){
+    var following = isFollowing(author);
+    var fc = followerCountOf(author);
+    var authorMangaCount = manga.filter(function(m){ return m.author === author; }).length;
+    return '' +
+    '<div class="panel card-creator">' +
+      (isNew ? '<span class="genre-tag" style="background:var(--red); color:var(--white);">NEW VOICE</span>' : '') +
+      '<div class="avatar-lg">' + escapeHtml(author.slice(0,1).toUpperCase()) + '</div>' +
+      '<div><strong>' + escapeHtml(author) + '</strong></div>' +
+      '<div class="creator-line">' + fc + ' follower' + (fc===1?'':'s') + ' · ' + authorMangaCount + ' series</div>' +
+      '<button class="btn ' + (following ? 'btn-following' : 'btn-outline') + '" onclick="INKSPIRE.toggleFollowAuthor(\'' + author + '\')">' + (following ? 'Following' : 'Follow') + '</button>' +
+    '</div>';
+  }
+
+  function postCardHtml(p){
+    var liked = !!session && p.likes.some(function(l){ return l.user === session; });
+    var attached = p.mangaId ? findManga(p.mangaId) : null;
+    var typeBadge = p.type === 'video' ? '<span class="genre-tag" style="background:var(--red);">▶️ Video</span>'
+                   : p.type === 'reel' ? '<span class="genre-tag" style="background:var(--orange); color:var(--ink);">🎬 Short/Reel</span>'
+                   : '';
+    var html = '<div class="panel card-post">';
+    html += '<div class="post-head"><div class="post-head-left">' +
+      '<span class="avatar-sm">' + escapeHtml(p.author.slice(0,1).toUpperCase()) + '</span>' +
+      '<div><div class="post-name">' + escapeHtml(p.author) + '</div><div class="post-meta">' + timeAgo(p.id) + '</div></div>' +
+      '</div>' + typeBadge + '</div>';
+    if(p.type === 'video' || p.type === 'reel'){
+      html += '<div class="cover" style="align-items:center; justify-content:center; background:linear-gradient(160deg,#2b3a8f,#101433); font-size:2rem;">▶️</div>';
+    }
+    html += '<div class="post-body">' + escapeHtml(p.text) + '</div>';
+    if(attached){
+      html += '<div class="attach-manga">' +
+        '<div class="attach-cover" style="background:linear-gradient(160deg,' + attached.cover + ');"></div>' +
+        '<div class="attach-info"><h4>' + escapeHtml(attached.title) + '</h4>' +
+        '<p>' + escapeHtml(attached.genre) + ' · ' + attached.chapters.length + ' chapters</p>' +
+        '<button class="btn btn-read" onclick="INKSPIRE.toggleReadingManga(\'' + attached.id + '\')">▶ Read Series</button>' +
+        '</div></div>';
+    }
+    html += '<div class="engage-bar">' +
+      '<span class="bubble ' + (liked?'active':'') + '" onclick="INKSPIRE.toggleLikePost(\'' + p.id + '\')">❤️ ' + p.likes.length + '</span>' +
+      '<span class="bubble">💬 ' + p.comments.length + '</span>' +
+      '</div>';
+    if(p.comments.length){
+      html += '<div class="comments">';
+      p.comments.forEach(function(c){
+        html += '<div class="comment"><span class="avatar-sm">' + escapeHtml(c.author.slice(0,1).toUpperCase()) + '</span>' +
+          '<div class="comment-body"><span class="comment-name">' + escapeHtml(c.author) + '</span>' + escapeHtml(c.text) + '</div></div>';
+      });
+      html += '</div>';
+    }
+    html += '<form class="comment-form" onsubmit="return INKSPIRE.handleCommentSubmit(event, \'' + p.id + '\')">' +
+      '<input type="text" placeholder="' + (session ? 'Write a comment...' : 'Sign in to comment...') + '">' +
+      '<button type="submit" class="btn btn-small btn-primary">Send</button>' +
+      '</form>';
+    html += '</div>';
+    return html;
+  }
+
+  function timeAgo(id){
+    var ts = parseInt(id, 36);
+    if(isNaN(ts)) return "just now";
+    var diff = Math.max(0, Date.now() - ts);
+    var mins = Math.floor(diff/60000);
+    if(mins < 1) return "just now";
+    if(mins < 60) return mins + "m ago";
+    var hrs = Math.floor(mins/60);
+    if(hrs < 24) return hrs + "h ago";
+    return Math.floor(hrs/24) + "d ago";
+  }
+
+  /* ============================================================
+     SECTION RENDERERS
+  ============================================================ */
+  function renderHeader(){
+    var el = document.getElementById('authArea');
+    if(session){
+      el.innerHTML =
+        '<label for="nav-profile" class="profile-chip"><span class="avatar-sm">' + escapeHtml(session.slice(0,1).toUpperCase()) + '</span>' + escapeHtml(session) + '<span class="notif-dot" id="profileNotifDot"></span></label>' +
+        '<button class="btn-header ghost" onclick="INKSPIRE.signOut()">Log Out</button>';
+    } else {
+      el.innerHTML =
+        '<button class="btn-header ghost" onclick="INKSPIRE.openAuthModal()">Sign In</button>' +
+        '<button class="btn-header" onclick="INKSPIRE.openAuthModal()">Sign Up</button>';
+    }
+    var dot = document.getElementById('bookmarksNotifDot');
+    if(hasUnseenBookmarkNotif()){ dot.classList.add('show'); } else { dot.classList.remove('show'); }
+    var pdot = document.getElementById('profileNotifDot');
+    if(pdot){
+      if(hasUnseenProfileNotif()){ pdot.classList.add('show'); } else { pdot.classList.remove('show'); }
+    }
+  }
+
+  function renderFeed(containerId, list){
+    var el = document.getElementById(containerId);
+    if(!list.length){
+      el.innerHTML = emptyState("No posts yet. Be the first to post!", "Share an update, a sketch, or a chapter drop from the Posts tab.");
+      return;
+    }
+    el.innerHTML = list.map(postCardHtml).join('');
+  }
+
+  function renderTrending(){
+    var mangaGrid = document.getElementById('trendingMangaGrid');
+    var sortedManga = manga.slice().sort(function(a,b){
+      return (savedCountOf(b.id)) - (savedCountOf(a.id));
+    });
+    if(!sortedManga.length){
+      mangaGrid.innerHTML = emptyState("No manga yet. Be the first to post!");
+    } else {
+      mangaGrid.innerHTML = sortedManga.map(function(m){ return mangaCardHtml(m); }).join('');
+    }
+
+    var authors = Array.from(new Set(manga.map(function(m){ return m.author; }).concat(posts.map(function(p){ return p.author; }))));
+    var creatorsRow = document.getElementById('trendingCreatorsRow');
+    if(!authors.length){
+      creatorsRow.innerHTML = emptyState("No creators yet.", "Creators appear here once real people publish manga or posts.");
+    } else {
+      authors.sort(function(a,b){ return followerCountOf(b) - followerCountOf(a); });
+      creatorsRow.innerHTML = authors.map(function(a){ return creatorCardHtml(a,false); }).join('');
+    }
+
+    var freshRow = document.getElementById('freshInkRow');
+    var rising = authors.filter(function(a){ return followerCountOf(a) <= 3; });
+    if(!rising.length){
+      freshRow.innerHTML = emptyState("No new creators yet.", "As soon as newer creators join and publish, they'll be featured here.");
+    } else {
+      freshRow.innerHTML = rising.map(function(a){ return creatorCardHtml(a,true); }).join('');
+    }
+  }
+
+  function renderYourManga(){
+    var area = document.getElementById('yourMangaArea');
+    if(!session){
+      area.innerHTML = emptyState("Sign in to see your manga.", "Your created series and chapters live here once you have an account.") +
+        '<div style="margin-top:16px;"><button class="btn btn-primary" onclick="INKSPIRE.openAuthModal()">Sign In / Sign Up</button></div>';
+      return;
+    }
+    var myManga = manga.filter(function(m){ return m.author === session; });
+
+    area.innerHTML =
+      (myManga.length
+        ? '<div class="grid" style="margin-bottom:26px;">' + myManga.map(function(m){ return mangaCardHtml(m); }).join('') + '</div>'
+        : '<div style="margin-bottom:22px;">' + emptyState("You don't have any manga yet, hurry up and post!") + '</div>') +
+      '<div class="panel" style="max-width:460px;">' +
+        '<h3 style="margin-top:0;">📤 Publish a New Chapter</h3>' +
+        '<div class="upload-form">' +
+          '<label class="field-label">Series title</label>' +
+          (myManga.length ? '<select id="uploadSeriesSelect"><option value="__new__">+ Create new series</option>' + myManga.map(function(m){ return '<option value="' + m.id + '">' + escapeHtml(m.title) + '</option>'; }).join('') + '</select>' : '<input type="hidden" id="uploadSeriesSelect" value="__new__">') +
+          '<input type="text" id="uploadNewTitle" placeholder="New series title (if creating new)">' +
+          '<label class="field-label">Genre</label>' +
+          '<input type="text" id="uploadGenre" placeholder="e.g. Fantasy, Slice of Life">' +
+          '<label class="field-label">Chapter title</label>' +
+          '<input type="text" id="uploadChapterTitle" placeholder="e.g. Chapter 1 — The Beginning">' +
+          '<div class="modal-error" id="uploadError"></div>' +
+          '<button class="btn btn-primary btn-block" onclick="INKSPIRE.handlePublish()">Publish Chapter</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderPostComposer(){
+    var area = document.getElementById('postComposerArea');
+    var myManga = session ? manga.filter(function(m){ return m.author === session; }) : [];
+    if(!session){
+      area.innerHTML = '<div class="panel">' +
+        emptyState("Sign in to post.", "Create an INKSPIRE account to share updates with readers.") +
+        '<div style="margin-top:14px;"><button class="btn btn-primary" onclick="INKSPIRE.openAuthModal()">Sign In / Sign Up</button></div>' +
+        '</div>';
+      return;
+    }
+    area.innerHTML = '<div class="panel">' +
+      '<h3 style="margin-top:0;">Share something</h3>' +
+      '<div class="upload-form">' +
+        '<label class="field-label">What are you posting?</label>' +
+        '<select id="newPostType">' +
+          '<option value="post">📝 Post (text update)</option>' +
+          '<option value="video">▶️ Video</option>' +
+          '<option value="reel">🎬 Short / Reel</option>' +
+        '</select>' +
+        '<textarea id="newPostText" rows="3" placeholder="What\'s new with your work?"></textarea>' +
+        (myManga.length ? '<label class="field-label">Attach a manga (optional)</label><select id="newPostManga"><option value="">No attachment</option>' + myManga.map(function(m){ return '<option value="' + m.id + '">' + escapeHtml(m.title) + '</option>'; }).join('') + '</select>' : '') +
+        '<div class="modal-error" id="newPostError"></div>' +
+        '<button class="btn btn-primary btn-block" onclick="INKSPIRE.handleCreatePost()">Post</button>' +
+      '</div></div>';
+  }
+
+  function renderRecs(){
+    var el = document.getElementById('recsGrid');
+    var pool = manga.filter(function(m){ return m.author !== session; });
+    if(!pool.length){
+      el.innerHTML = emptyState("No manga yet. Be the first to post!");
+      return;
+    }
+    pool.sort(function(a,b){ return savedCountOf(b.id) - savedCountOf(a.id); });
+    el.innerHTML = pool.map(function(m){
+      var reasonText = isFollowing(m.author) ? "From a creator you follow" : "New on INKSPIRE";
+      return '<div><span class="reason">' + escapeHtml(reasonText) + '</span>' + mangaCardHtml(m) + '</div>';
+    }).join('');
+  }
+
+  function renderBookmarks(){
+    var area = document.getElementById('bookmarksArea');
+    if(!session){
+      area.innerHTML = emptyState("Sign in to see your bookmarks.", "Manga you save or mark as currently reading will show up here.") +
+        '<div style="margin-top:16px;"><button class="btn btn-primary" onclick="INKSPIRE.openAuthModal()">Sign In / Sign Up</button></div>';
+      return;
+    }
+    var lastSeen = bookmarksSeen[session] || 0;
+    var savedManga = manga.filter(function(m){ return isSaved(m.id); });
+    var readingManga = manga.filter(function(m){ return isReading(m.id); });
+
+    area.innerHTML =
+      '<input type="radio" name="bmnav" id="bm-saved" class="nav-input" checked>' +
+      '<input type="radio" name="bmnav" id="bm-reading" class="nav-input">' +
+      '<div class="subnav">' +
+        '<label for="bm-saved">Saved</label>' +
+        '<label for="bm-reading">Currently Reading</label>' +
+      '</div>' +
+      '<div class="subpanels">' +
+        '<div id="panel-bm-saved"><div class="grid">' +
+          (savedManga.length ? savedManga.map(function(m){ return mangaCardHtml(m, {flagNewSince:lastSeen}); }).join('') : emptyState("You haven't saved any manga yet.", "Tap \ud83d\udd16 Save on any manga to bookmark it here.")) +
+        '</div></div>' +
+        '<div id="panel-bm-reading"><div class="grid">' +
+          (readingManga.length ? readingManga.map(function(m){ return mangaCardHtml(m, {flagNewSince:lastSeen}); }).join('') : emptyState("You're not reading anything yet.", "Tap \u25b6 Read Series on any manga to add it here.")) +
+        '</div></div>' +
+      '</div>';
+  }
+
+  function renderFollows(){
+    var area = document.getElementById('followsArea');
+    if(!session){
+      area.innerHTML = emptyState("Sign in to see who you follow.") +
+        '<div style="margin-top:16px;"><button class="btn btn-primary" onclick="INKSPIRE.openAuthModal()">Sign In / Sign Up</button></div>';
+      return;
+    }
+    var myFollows = follows[session] || [];
+    if(!myFollows.length){
+      area.innerHTML = emptyState("You're not following any mangakas yet.", "Follow a creator from their manga or profile to see them here.");
+      return;
+    }
+    area.innerHTML = myFollows.map(function(a){
+      var theirManga = manga.filter(function(m){ return m.author === a; });
+      return '<div class="panel" style="margin-bottom:18px;">' +
+        '<div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px;">' +
+          '<div class="avatar-lg" style="width:52px; height:52px; font-size:1.2rem;">' + escapeHtml(a.slice(0,1).toUpperCase()) + '</div>' +
+          '<div style="flex:1;"><strong>' + escapeHtml(a) + '</strong><div class="creator-line">' + followerCountOf(a) + ' followers · ' + theirManga.length + ' series in progress</div></div>' +
+          '<button class="btn btn-small btn-following" onclick="INKSPIRE.toggleFollowAuthor(\'' + a + '\')">Following</button>' +
+        '</div>' +
+        (theirManga.length
+          ? '<div class="grid">' + theirManga.map(function(m){ return mangaCardHtml(m); }).join('') + '</div>'
+          : '<div class="section-sub">No manga published yet — you\'ll see it here the moment they post.</div>') +
+        '</div>';
+    }).join('');
+  }
+
+  function renderHistory(){
+    var el = document.getElementById('historyArea');
+    if(!session){
+      el.innerHTML = emptyState("Sign in to check your History.") +
+        '<div style="margin-top:16px;"><button class="btn btn-primary" onclick="INKSPIRE.openAuthModal()">Sign In / Sign Up</button></div>';
+      return;
+    }
+    var entries = (readHistory[session] || []).slice().sort(function(a,b){ return b.ts - a.ts; });
+    if(!entries.length){
+      el.innerHTML = emptyState("No reading history yet.", "Tap ▶ Read Series on any manga and it'll show up here.");
+      return;
+    }
+    el.innerHTML = '<div class="feed">' + entries.map(function(e){
+      var m = findManga(e.mangaId);
+      if(!m) return '';
+      var d = new Date(e.ts);
+      var dateStr = d.toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' });
+      var timeStr = d.toLocaleTimeString(undefined, { hour:'numeric', minute:'2-digit' });
+      return '<div class="panel" style="display:flex; gap:14px; align-items:center;">' +
+        '<div class="attach-cover" style="background:linear-gradient(160deg,' + m.cover + ');"></div>' +
+        '<div style="flex:1;">' +
+          '<div style="font-weight:bold; font-size:1rem;">' + escapeHtml(m.title) + '</div>' +
+          '<div class="creator-line">by ' + escapeHtml(m.author) + '</div>' +
+          '<div class="post-meta">Read ' + dateStr + ' at ' + timeStr + '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('') + '</div>';
+  }
+
+  function renderProfile(){
+    var el = document.getElementById('profileArea');
+    if(!session){
+      el.innerHTML = emptyState("Sign in to view your profile.") +
+        '<div style="margin-top:16px;"><button class="btn btn-primary" onclick="INKSPIRE.openAuthModal()">Sign In / Sign Up</button></div>';
+      return;
+    }
+    var myManga = manga.filter(function(m){ return m.author === session; });
+    var myPosts = posts.filter(function(p){ return p.author === session; });
+    var followerCount = followerCountOf(session);
+    var followingCount = (follows[session] || []).length;
+
+    var notifs = recentProfileNotifications(10);
+    var html = '';
+    if(notifs.length){
+      html += '<div class="panel" style="margin-bottom:20px;">' +
+        '<h3 style="margin-top:0;">🔔 Notifications</h3>' +
+        '<div class="comments">' +
+        notifs.map(function(n){
+          return '<div class="comment"><span class="avatar-sm">' + n.icon + '</span><div class="comment-body">' + escapeHtml(n.text) + '</div></div>';
+        }).join('') +
+        '</div></div>';
+    }
+
+    html += '<div class="profile-banner">' +
+      '<div class="avatar-lg">' + escapeHtml(session.slice(0,1).toUpperCase()) + '</div>' +
+      '<div><h2 style="margin:0; color:var(--lime);">' + escapeHtml(session) + '</h2>' +
+      '<div style="opacity:0.85; font-size:0.9rem;">INKSPIRE member</div>' +
+      '<div class="profile-stats">' +
+        '<div><strong>' + myManga.length + '</strong><span>Series</span></div>' +
+        '<div><strong>' + followerCount + '</strong><span>Followers</span></div>' +
+        '<div><strong>' + followingCount + '</strong><span>Following</span></div>' +
+      '</div></div></div>';
+
+    html += '<div class="panel" style="margin-top:20px; max-width:520px;">' +
+      '<h3 style="margin-top:0;">Your Bio</h3>' +
+      '<div class="upload-form">' +
+        '<textarea id="bioInput" rows="3" placeholder="Tell readers about yourself and your work...">' + escapeHtml(getBio(session)) + '</textarea>' +
+        '<button class="btn btn-primary btn-block" onclick="INKSPIRE.handleSaveBio()">Save Bio</button>' +
+      '</div></div>';
+
+    html += '<h3 style="margin-top:28px;">Your Manga</h3><div class="grid">' +
+      (myManga.length ? myManga.map(function(m){ return mangaCardHtml(m); }).join('') : emptyState("You don't have any manga yet, hurry up and post!")) +
+      '</div>';
+
+    html += '<h3 style="margin-top:26px;">Your Posts</h3><div class="feed">' +
+      (myPosts.length ? myPosts.map(postCardHtml).join('') : emptyState("No posts yet. Be the first to post!")) +
+      '</div>';
+
+    el.innerHTML = html;
+  }
+
+  function renderAll(){
+    renderHeader();
+    renderFeed('homeFeed', posts);
+    renderTrending();
+    renderYourManga();
+    renderPostComposer();
+    renderFeed('postsFeed', posts);
+    renderRecs();
+    renderBookmarks();
+    renderFollows();
+    renderHistory();
+    renderProfile();
+    refreshSearchPanel();
+  }
+
+  /* ============================================================
+     FORM / BUTTON HANDLERS
+  ============================================================ */
+  function handleCommentSubmit(evt, postId){
+    evt.preventDefault();
+    var input = evt.target.querySelector('input');
+    submitComment(postId, input.value);
+    return false;
+  }
+
+  function handleMangaCommentSubmit(evt, mangaId){
+    evt.preventDefault();
+    var input = evt.target.querySelector('input');
+    submitMangaComment(mangaId, input.value);
+    return false;
+  }
+
+  function handlePublish(){
+    var seriesSelect = document.getElementById('uploadSeriesSelect');
+    var newTitle = document.getElementById('uploadNewTitle').value;
+    var genre = document.getElementById('uploadGenre').value;
+    var chapterTitle = document.getElementById('uploadChapterTitle').value;
+    var errEl = document.getElementById('uploadError');
+
+    var titleToUse;
+    if(seriesSelect && seriesSelect.value !== '__new__'){
+      var existing = findManga(seriesSelect.value);
+      titleToUse = existing ? existing.title : newTitle;
+    } else {
+      titleToUse = newTitle;
+    }
+    var err = publishManga(titleToUse, genre, chapterTitle);
+    if(err && err !== "auth" && errEl){ errEl.textContent = err; }
+  }
+
+  function handleCreatePost(){
+    var textEl = document.getElementById('newPostText');
+    var mangaSel = document.getElementById('newPostManga');
+    var typeSel = document.getElementById('newPostType');
+    var errEl = document.getElementById('newPostError');
+    var err = createPost(textEl ? textEl.value : "", mangaSel ? mangaSel.value : "", typeSel ? typeSel.value : "post");
+    if(err && err !== "auth" && errEl){ errEl.textContent = err; }
+  }
+
+  function handleSaveBio(){
+    if(!requireAuth("save a bio")) return;
+    var el = document.getElementById('bioInput');
+    saveBio(session, el ? el.value : "");
+    renderAll();
+  }
+
+  /* ============================================================
+     MODAL + NAV WIRING
+  ============================================================ */
+  function wireModal(){
+    document.getElementById('authModalClose').addEventListener('click', closeAuthModal);
+    document.getElementById('authModal').addEventListener('click', function(e){
+      if(e.target.id === 'authModal') closeAuthModal();
+    });
+    document.getElementById('tabSignIn').addEventListener('click', function(){
+      document.getElementById('tabSignIn').classList.add('active');
+      document.getElementById('tabSignUp').classList.remove('active');
+      document.getElementById('formSignIn').classList.add('active');
+      document.getElementById('formSignUp').classList.remove('active');
+    });
+    document.getElementById('tabSignUp').addEventListener('click', function(){
+      document.getElementById('tabSignUp').classList.add('active');
+      document.getElementById('tabSignIn').classList.remove('active');
+      document.getElementById('formSignUp').classList.add('active');
+      document.getElementById('formSignIn').classList.remove('active');
+    });
+    document.getElementById('formSignIn').addEventListener('submit', function(e){
+      e.preventDefault();
+      var u = document.getElementById('signInUsername').value;
+      var p = document.getElementById('signInPassword').value;
+      var err = signIn(u,p);
+      if(err){ document.getElementById('signInError').textContent = err; return; }
+      closeAuthModal();
+      renderAll();
+    });
+    document.getElementById('formSignUp').addEventListener('submit', function(e){
+      e.preventDefault();
+      var u = document.getElementById('signUpUsername').value;
+      var p = document.getElementById('signUpPassword').value;
+      var err = signUp(u,p);
+      if(err){ document.getElementById('signUpError').textContent = err; return; }
+      closeAuthModal();
+      renderAll();
+    });
+  }
+
+  function wireNav(){
+    // Clear the notification dot (and any "NEW CHAPTER" flags) once the reader actually opens Bookmarks
+    document.getElementById('nav-bookmarks').addEventListener('change', function(){
+      if(this.checked){
+        markBookmarksSeen();
+        renderAll();
+      }
+    });
+    // Clear the profile notification dot once the reader opens their Profile
+    document.getElementById('nav-profile').addEventListener('change', function(){
+      if(this.checked){
+        markProfileNotifSeen();
+        renderAll();
+      }
+    });
+  }
+
+  /* ============================================================
+     EXPOSE PUBLIC API (used by inline onclick handlers)
+  ============================================================ */
+  /* ============================================================
+     SEARCH
+  ============================================================ */
+  var currentSearchView = null; // null | {type:'query', query} | {type:'creator', username}
+
+  function toggleSearch(){
+    var panel = document.getElementById('searchPanel');
+    var isOpen = panel.style.display !== 'none';
+    if(isOpen){
+      panel.style.display = 'none';
+      currentSearchView = null;
+    } else {
+      panel.style.display = 'block';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('searchResults').innerHTML = '';
+      document.getElementById('searchInput').focus();
+      currentSearchView = null;
+    }
+  }
+
+  function handleSearchInput(){
+    var query = document.getElementById('searchInput').value;
+    currentSearchView = { type: 'query', query: query };
+    renderSearchResults(query);
+  }
+
+  function renderSearchResults(query){
+    var el = document.getElementById('searchResults');
+    query = (query || '').trim();
+    if(!query){ el.innerHTML = ''; return; }
+    var q = query.toLowerCase();
+
+    var allAuthors = Array.from(new Set(manga.map(function(m){ return m.author; }).concat(posts.map(function(p){ return p.author; }))));
+    var creatorMatches = allAuthors.filter(function(a){ return a.toLowerCase().indexOf(q) !== -1; });
+    var mangaMatches = manga.filter(function(m){ return m.title.toLowerCase().indexOf(q) !== -1; });
+
+    if(!creatorMatches.length && !mangaMatches.length){
+      el.innerHTML = emptyState("Bro check your grammar");
+      return;
+    }
+
+    var html = '';
+    if(creatorMatches.length){
+      html += '<h4 style="margin:0 0 10px;">Creators</h4><div class="row-scroll" style="margin-bottom:10px;">' +
+        creatorMatches.map(function(a){
+          var following = isFollowing(a);
+          return '<div class="panel card-creator" style="cursor:pointer;" onclick="INKSPIRE.showCreatorProfile(\'' + a + '\')">' +
+            '<div class="avatar-lg">' + escapeHtml(a.slice(0,1).toUpperCase()) + '</div>' +
+            '<div><strong>' + escapeHtml(a) + '</strong></div>' +
+            '<div class="creator-line">' + followerCountOf(a) + ' followers</div>' +
+            '<button class="btn btn-small ' + (following ? 'btn-following' : 'btn-outline') + '" onclick="event.stopPropagation(); INKSPIRE.toggleFollowAuthor(\'' + a + '\')">' + (following ? 'Following' : 'Follow') + '</button>' +
+          '</div>';
+        }).join('') + '</div>';
+    }
+    if(mangaMatches.length){
+      html += '<h4 style="margin:14px 0 10px;">Manga</h4><div class="grid">' + mangaMatches.map(function(m){ return mangaCardHtml(m); }).join('') + '</div>';
+    }
+    el.innerHTML = html;
+  }
+
+  function creatorProfileHtml(username){
+    var theirManga = manga.filter(function(m){ return m.author === username; });
+    var theirPosts = posts.filter(function(p){ return p.author === username; })
+      .slice().sort(function(a,b){ return parseInt(b.id,36) - parseInt(a.id,36); }).slice(0,5);
+    var followerCount = followerCountOf(username);
+    var followingCount = (follows[username] || []).length;
+    var following = isFollowing(username);
+    var bioText = getBio(username) || "This mangaka hasn't written a bio yet.";
+
+    var html = '<button class="btn btn-outline btn-small" style="margin-bottom:14px;" onclick="INKSPIRE.backToSearchResults()">← Back to results</button>';
+    html += '<div class="profile-banner">' +
+      '<div class="avatar-lg">' + escapeHtml(username.slice(0,1).toUpperCase()) + '</div>' +
+      '<div><h2 style="margin:0; color:var(--lime);">' + escapeHtml(username) + '</h2>' +
+      '<div style="opacity:0.85; font-size:0.9rem; max-width:420px;">' + escapeHtml(bioText) + '</div>' +
+      '<div class="profile-stats">' +
+        '<div><strong>' + theirManga.length + '</strong><span>Series</span></div>' +
+        '<div><strong>' + followerCount + '</strong><span>Followers</span></div>' +
+        '<div><strong>' + followingCount + '</strong><span>Following</span></div>' +
+      '</div></div></div>';
+
+    html += '<div style="margin-top:16px;"><button class="btn ' + (following ? 'btn-following' : 'btn-follow') + '" onclick="INKSPIRE.toggleFollowAuthor(\'' + username + '\')">' + (following ? 'Following' : 'Follow') + '</button></div>';
+
+    html += '<h3 style="margin-top:24px;">Manga</h3><div class="grid">' +
+      (theirManga.length ? theirManga.map(function(m){ return mangaCardHtml(m); }).join('') : emptyState("No manga yet. Be the first to post!")) +
+      '</div>';
+
+    html += '<h3 style="margin-top:24px;">Recent Posts</h3><div class="feed">' +
+      (theirPosts.length ? theirPosts.map(postCardHtml).join('') : emptyState("No posts yet. Be the first to post!")) +
+      '</div>';
+
+    return html;
+  }
+
+  function showCreatorProfile(username){
+    currentSearchView = { type: 'creator', username: username };
+    document.getElementById('searchResults').innerHTML = creatorProfileHtml(username);
+  }
+
+  function backToSearchResults(){
+    var query = document.getElementById('searchInput').value;
+    currentSearchView = { type: 'query', query: query };
+    renderSearchResults(query);
+  }
+
+  function refreshSearchPanel(){
+    var panel = document.getElementById('searchPanel');
+    if(!panel || panel.style.display === 'none' || !currentSearchView) return;
+    if(currentSearchView.type === 'creator'){
+      document.getElementById('searchResults').innerHTML = creatorProfileHtml(currentSearchView.username);
+    } else {
+      renderSearchResults(currentSearchView.query);
+    }
+  }
+
+  window.INKSPIRE = {
+    toggleLikePost: toggleLikePost,
+    handleCommentSubmit: handleCommentSubmit,
+    toggleSaveManga: toggleSaveManga,
+    toggleReadingManga: toggleReadingManga,
+    toggleFollowAuthor: toggleFollowAuthor,
+    toggleLikeManga: toggleLikeManga,
+    handleMangaCommentSubmit: handleMangaCommentSubmit,
+    handlePublish: handlePublish,
+    handleCreatePost: handleCreatePost,
+    signOut: signOut,
+    toggleSearch: toggleSearch,
+    handleSearchInput: handleSearchInput,
+    showCreatorProfile: showCreatorProfile,
+    backToSearchResults: backToSearchResults,
+    handleSaveBio: handleSaveBio,
+    openAuthModal: function(){ openAuthModal(""); }
+  };
+
+  document.addEventListener('DOMContentLoaded', function(){
+    wireModal();
+    wireNav();
+    renderAll();
+  });
+
+})();
+</script>
+
+</body>
+</html>
